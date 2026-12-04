@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Position paper (NeurIPS 2026 ATTRIB Workshop): training-data attribution should steer pretraining by finding testable data properties that become reusable curation criteria, judged against cheaper selectors at matched total cost.">
+  <meta name="keywords" content="training data attribution, data curation, pretraining, capability provenance, interpretability, influence functions, data selection, matched compute">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5ef">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17161a">
+  <title>Data Attribution Should Steer Pretraining · Capabilibara v2</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var dark = saved ? saved === "dark"
+        : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+
+  <link rel="canonical" href="https://eilab.gatech.edu/capabilibara-v2/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://eilab.gatech.edu/capabilibara-v2/">
+  <meta property="og:title" content="Data Attribution Should Steer Pretraining">
+  <meta property="og:description" content="Don't just pick good data, learn why it's good. Attribution should find the data property behind a gain, turn it into a reusable selection rule, and beat cheaper selectors at equal total compute.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Data Attribution Should Steer Pretraining">
+  <meta name="twitter:description" content="Attribution should find the data property behind a gain, turn it into a reusable selection rule, and beat cheaper selectors at equal total compute.">
+  <meta name="citation_title" content="Data Attribution Should Steer Pretraining">
+  <meta name="citation_author" content="Glenn Matlin">
+  <meta name="citation_author" content="Chandreyi Chakraborty">
+  <meta name="citation_author" content="Mohammed Rehan Parwani">
+  <meta name="citation_author" content="Saehee Eom">
+  <meta name="citation_author" content="Anthony Wen-Ming Zang">
+  <meta name="citation_author" content="Akhil Theerthala">
+  <meta name="citation_author" content="Arjun Chatterjee">
+  <meta name="citation_author" content="Tejas Khandwekar">
+  <meta name="citation_author" content="Brandon Michaels">
+  <meta name="citation_author" content="Alvin Deng">
+  <meta name="citation_author" content="Mark Riedl">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="3rd Workshop on Attributing Model Behavior at Scale (ATTRIB), NeurIPS 2026">
+  <meta name="citation_pdf_url" content="https://openreview.net/pdf?id=2BKWkoSSUt">
+
+  <link rel="icon" href="./static/images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./static/images/capabilibara-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./static/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Castoro:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/index.css?v=20261204">
+  <link rel="stylesheet" href="./static/css/v2.css?v=20261204">
+  <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></g></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></g></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="paper-nav" role="navigation" aria-label="main navigation">
+  <div class="paper-shell nav-shell">
+    <div class="navbar-brand">
+      <a class="paper-brand" href="#top" aria-label="Data Attribution Should Steer Pretraining home">
+        <img src="./static/images/favicon.svg" alt="" width="28" height="28">
+        <span>Capabilibara v2</span>
+      </a>
+      <div class="nav-controls">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle dark mode">
+          <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div id="navbarMenu" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#abstract">Abstract</a>
+        <a class="navbar-item" href="#position">Position</a>
+        <a class="navbar-item" href="#value">Data value</a>
+        <a class="navbar-item" href="#loop">Control loop</a>
+        <a class="navbar-item" href="#ladder">Evidence</a>
+        <a class="navbar-item" href="#agenda">Agenda</a>
+        <a class="navbar-item" href="#falsify">Falsification</a>
+        <a class="navbar-item" href="#BibTeX">Citation</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scroll-progress"></div></div>
+</nav>
+
+<header id="top" class="paper-hero">
+  <div class="paper-shell hero-copy" data-reveal>
+    <p class="publication-venue">NeurIPS 2026 &middot; ATTRIB Workshop</p>
+    <p class="venue-subline">3rd Workshop on Attributing Model Behavior at Scale &middot; Idea track &middot; Position paper</p>
+    <h1 class="publication-title">Data Attribution Should Steer Pretraining</h1>
+    <p class="publication-subtitle">Don't just pick good data, learn why it's good.</p>
+
+    <div class="publication-authors" aria-label="Authors">
+      <span class="author-block"><a href="mailto:glenn@gatech.edu">Glenn Matlin</a><sup class="aff-sup">1*</sup></span>
+      <span class="author-block">Chandreyi Chakraborty<sup class="aff-sup">1</sup></span>
+      <span class="author-block">Mohammed Rehan Parwani<sup class="aff-sup">1</sup></span>
+      <span class="author-block">Saehee Eom<sup class="aff-sup">1</sup></span>
+      <span class="author-block">Anthony Wen-Ming Zang<sup class="aff-sup">2</sup></span>
+      <span class="author-block">Akhil Theerthala<sup class="aff-sup">3</sup></span>
+      <span class="author-block">Arjun Chatterjee<sup class="aff-sup">4</sup></span>
+      <span class="author-block">Tejas Khandwekar<sup class="aff-sup">1</sup></span>
+      <span class="author-block">Brandon Michaels<sup class="aff-sup">1</sup></span>
+      <span class="author-block">Alvin Deng<sup class="aff-sup">5</sup></span>
+      <span class="author-block">Mark Riedl<sup class="aff-sup">1</sup></span>
+    </div>
+    <p class="publication-affiliations">
+      <span class="aff-item"><b class="aff-num">1</b> Georgia Tech</span>
+      <span class="aff-item"><b class="aff-num">2</b> Applied Intuition</span>
+      <span class="aff-item"><b class="aff-num">3</b> Perfios</span>
+      <span class="aff-item"><b class="aff-num">4</b> UIUC</span>
+      <span class="aff-item"><b class="aff-num">5</b> EleutherAI</span>
+    </p>
+    <p class="hero-note">* Corresponding author &middot; Supported by MATS, BERI, and the Georgia Tech AI Safety Initiative</p>
+
+    <div class="publication-links" aria-label="Paper links">
+      <a href="https://openreview.net/pdf?id=2BKWkoSSUt" target="_blank" rel="noopener" class="paper-link">
+        <svg aria-hidden="true"><use href="#i-pdf"/></svg><span>Paper</span>
+      </a>
+      <a href="https://openreview.net/forum?id=2BKWkoSSUt" target="_blank" rel="noopener" class="paper-link">
+        <svg aria-hidden="true"><use href="#i-chat"/></svg><span>OpenReview</span>
+      </a>
+      <a href="https://hcai-lab-gt.github.io/capabilibara/" target="_blank" rel="noopener" class="paper-link">
+        <img src="./static/images/capabilibara.svg" alt="" width="20" height="20"><span>Capabilibara v1</span>
+      </a>
+    </div>
+
+    <!-- Hero figure: the four moves of the position, after the poster's Figure 1 -->
+    <figure class="hero-strip" aria-label="Method overview: rankings, properties, bounded interventions, matched-cost comparison">
+      <img class="hero-mascot-peek" src="./static/images/capabilibara.svg" width="56" height="56" alt="" aria-hidden="true">
+      <div class="strip-grid">
+        <article class="strip-card">
+          <p class="strip-tag"><b>1</b> What: rankings</p>
+          <svg viewBox="0 0 220 120" class="strip-svg" aria-hidden="true">
+            <g class="s-docs">
+              <rect x="14" y="14" width="64" height="14" rx="3"/><rect x="14" y="34" width="52" height="14" rx="3"/>
+              <rect x="14" y="54" width="40" height="14" rx="3"/><rect x="14" y="74" width="28" height="14" rx="3"/>
+            </g>
+            <text x="14" y="108" class="s-cap">Run 1: doc scores</text>
+            <path d="M96 50 h28" class="s-arrow" marker-end="url(#ah)"/>
+            <g class="s-faded">
+              <rect x="140" y="14" width="64" height="74" rx="6"/>
+              <text x="172" y="58" text-anchor="middle" class="s-q">?</text>
+            </g>
+            <text x="140" y="108" class="s-cap">Run 2: new data</text>
+            <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="s-head"/></marker></defs>
+          </svg>
+          <p class="strip-claim">A ranking is used up by the run it scored.</p>
+        </article>
+        <article class="strip-card">
+          <p class="strip-tag"><b>2</b> Why: properties</p>
+          <svg viewBox="0 0 220 120" class="strip-svg" aria-hidden="true">
+            <circle cx="36" cy="50" r="26" class="s-lens"/><path d="M55 69 l14 14" class="s-lens-h"/>
+            <text x="36" y="55" text-anchor="middle" class="s-mini">property</text>
+            <path d="M80 50 h22" class="s-arrow" marker-end="url(#ah)"/>
+            <rect x="108" y="34" width="44" height="32" rx="6" class="s-sel"/><text x="130" y="54" text-anchor="middle" class="s-mini on">selector</text>
+            <path d="M156 50 h18" class="s-arrow" marker-end="url(#ah)"/>
+            <g class="s-grid"><rect x="180" y="28" width="12" height="12"/><rect x="194" y="28" width="12" height="12" class="hit"/><rect x="180" y="42" width="12" height="12" class="hit"/><rect x="194" y="42" width="12" height="12"/><rect x="180" y="56" width="12" height="12"/><rect x="194" y="56" width="12" height="12" class="hit"/></g>
+            <text x="14" y="108" class="s-cap">Find the property → apply to a new corpus</text>
+          </svg>
+          <p class="strip-claim">An explained property is reusable.</p>
+        </article>
+        <article class="strip-card">
+          <p class="strip-tag"><b>3</b> Test the why: bounded interventions</p>
+          <svg viewBox="0 0 220 120" class="strip-svg" aria-hidden="true">
+            <path d="M14 20 v40" class="s-line"/><circle cx="14" cy="60" r="4" class="s-node"/>
+            <path d="M14 60 l-0 32" class="s-line"/><path d="M14 60 q24 6 30 32" class="s-line accent"/>
+            <text x="2" y="108" class="s-cap">ctrl</text><text x="34" y="108" class="s-cap">change</text>
+            <g transform="translate(92 18)">
+              <text x="0" y="10" class="s-mini">Target</text><rect x="48" y="2" width="70" height="10" rx="2" class="bar-up"/>
+              <text x="0" y="32" class="s-mini">Adj.</text><rect x="48" y="24" width="12" height="10" rx="2" class="bar-n"/>
+              <text x="0" y="54" class="s-mini">Safety</text><rect x="48" y="46" width="8" height="10" rx="2" class="bar-n"/>
+              <text x="0" y="76" class="s-mini">PPL</text><rect x="48" y="68" width="16" height="10" rx="2" class="bar-n"/>
+              <path d="M70 0 v84" class="s-bound"/><text x="72" y="92" class="s-mini">bound</text>
+            </g>
+          </svg>
+          <p class="strip-claim">Test small; a gain can't hide side effects.</p>
+        </article>
+        <article class="strip-card">
+          <p class="strip-tag"><b>4</b> Verify: matched-cost comparison</p>
+          <svg viewBox="0 0 220 120" class="strip-svg" aria-hidden="true">
+            <rect x="24" y="22" width="56" height="18" rx="3" class="s-disc"/><text x="52" y="35" text-anchor="middle" class="s-mini on">discovery</text>
+            <rect x="24" y="40" width="56" height="48" rx="3" class="s-train"/><text x="52" y="68" text-anchor="middle" class="s-mini">train</text>
+            <rect x="130" y="22" width="56" height="66" rx="3" class="s-train"/><text x="158" y="58" text-anchor="middle" class="s-mini">train +</text><text x="158" y="70" text-anchor="middle" class="s-mini">extra tokens</text>
+            <text x="105" y="60" text-anchor="middle" class="s-q sm">=</text>
+            <text x="52" y="108" text-anchor="middle" class="s-cap">Attribution</text><text x="158" y="108" text-anchor="middle" class="s-cap">Baseline</text>
+          </svg>
+          <p class="strip-claim">Attribution must win at equal compute.</p>
+        </article>
+      </div>
+      <figcaption class="hero-teaser-caption">Method overview (poster Figure 1). The position in four moves: rankings tell you <em>what</em> helped once; properties tell you <em>why</em> and transfer; bounded tests check the why; and a matched-cost comparison decides whether attribution earned its cost.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="metrics-band" aria-label="Paper at a glance">
+    <div class="paper-shell metrics-grid">
+      <div><strong>3</strong><span>counterfactuals: remove, reweight, replace</span></div>
+      <div><strong>5</strong><span>evidentiary questions, each with its limit</span></div>
+      <div><strong>7</strong><span>protocol components for a matched-cost test</span></div>
+      <div><strong>1</strong><span>falsifiable comparison at equal total compute</span></div>
+    </div>
+  </section>
+
+  <section id="abstract" class="paper-section">
+    <div class="paper-shell section-grid">
+      <div class="section-heading" data-reveal>
+        <p class="section-kicker">Abstract</p>
+        <h2>From one-off rankings to reusable criteria.</h2>
+      </div>
+      <div class="paper-copy" data-reveal data-reveal-delay="100">
+        <p>
+          Pretraining data curation decides what a model learns from, yet what makes a document worth
+          learning from depends on what the model already knows. Influence-driven selectors already rank
+          documents to improve one run; we argue that <strong>training-data attribution should steer
+          pretraining by identifying testable data properties that become reusable curation criteria,
+          evaluated on new data against cheaper selectors at matched total cost, discovery included.</strong>
+        </p>
+        <p>
+          A document ranking is consumed by the run it was computed for, whereas an explained data property
+          can be tested across corpora and checkpoints, especially where familiar quality signals diverge from
+          measured usefulness. Because historical contribution, an understandable explanation, and future data
+          value require distinct evidence, we specify a feedback loop that interprets attributed sources, tests
+          candidate data changes, and states for five claim types what evidence each requires and what none
+          establishes. We close with a falsifiable comparison against perplexity, classifier, and mixing
+          baselines at equal total compute.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="position" class="paper-section concept-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">The position</p>
+        <h2>Explain, then reuse.</h2>
+        <p>Influence rankings are consumed by the run they were computed for. A property of quality, content, or structure that explains a gain can be tested beyond that run and compiled into a selector that needs no fresh attribution.</p>
+      </div>
+      <div class="pillar-grid" data-reveal>
+        <article class="pillar">
+          <span class="pillar-num">01</span>
+          <h3>Explain, then reuse</h3>
+          <p>Attribution should find the data property behind a gain and turn it into a selection rule for new data and new models.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">02</span>
+          <h3>A closed loop</h3>
+          <p>Curation should observe, attribute, test a small data change (target, side effects, safety), and then update the rule.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">03</span>
+          <h3>Judged at equal compute</h3>
+          <p>An attribution-based rule should beat simple filters at the same total compute, including the cost of finding it.</p>
+        </article>
+      </div>
+      <div class="defn" data-reveal>
+        <p class="defn-term">Capability provenance</p>
+        <p class="defn-body">The study of links between a target ability and the data and training conditions that shaped it. Capabilibara v1 traced these links in trained models; v2 asks what evidence they need <em>before</em> you change a training mix.</p>
+        <a class="defn-link" href="https://hcai-lab-gt.github.io/capabilibara/" target="_blank" rel="noopener">See v1: Capability Provenance in Language Models &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="value" class="paper-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">&sect;2 &middot; Historical contribution vs. future data value</p>
+        <h2>The most influential past data need not be the data to show next.</h2>
+        <p>Removing a document, reweighting it, and replacing a mixture ask different counterfactuals, so an estimate for one action does not license another.</p>
+      </div>
+
+      <div class="cf-switch" data-reveal data-cf>
+        <div class="cf-tabs" role="tablist" aria-label="Counterfactual type">
+          <button role="tab" aria-selected="true" data-cf-tab="remove">Remove</button>
+          <button role="tab" aria-selected="false" data-cf-tab="reweight">Reweight</button>
+          <button role="tab" aria-selected="false" data-cf-tab="replace">Replace a mixture</button>
+        </div>
+        <div class="cf-panel" data-cf-panel="remove">
+          <p class="cf-formula">\(f(\theta_{-z}) - f(\theta)\)</p>
+          <p>What happens to metric \(f\) if document \(z\) had never been in training, averaged over training randomness.</p>
+        </div>
+        <div class="cf-panel" data-cf-panel="reweight" hidden>
+          <p class="cf-formula">\(\left.\dfrac{\partial f(\theta_\varepsilon)}{\partial \varepsilon}\right|_{\varepsilon=0}\)</p>
+          <p>The local sensitivity of \(f\) to giving \(z\) weight \(1+\varepsilon\): the question influence functions answer.</p>
+        </div>
+        <div class="cf-panel" data-cf-panel="replace" hidden>
+          <p class="cf-formula">\(f(\theta_{w'}) - f(\theta_{w})\)</p>
+          <p>The change from training on mixture \(w'\) instead of \(w\): what a curation decision actually changes.</p>
+        </div>
+      </div>
+
+      <div class="value-grid">
+        <div class="value-copy" data-reveal>
+          <h3>Value is conditional on where training is.</h3>
+          <p>Data that helped form a capability may add little once the model has learned from it. Data with little contribution so far may become useful after prerequisites develop, and data introduced at another stage can have a different effect. These possibilities defeat the rule <em>"give the most future weight to the most influential past examples."</em></p>
+          <p>The object of study is therefore <strong>conditional data value</strong>:</p>
+          <p class="big-formula">\(\Delta f\,(a \mid \theta_t,\, w,\, B_t)\)</p>
+          <p class="formula-key">the change in metric \(f\) from data change \(a\) at checkpoint \(\theta_t\), mixture \(w\), and remaining budget \(B_t\). Because it shifts as prerequisites form, the training path carries signal that a final checkpoint erases.</p>
+        </div>
+        <div class="value-viz" data-reveal data-reveal-delay="100">
+          <div class="dv-chart" aria-label="Illustration: the value of two data types shifts across training">
+            <svg viewBox="0 0 360 220" role="img" aria-labelledby="dv-title">
+              <title id="dv-title">Illustration: value of the same data shifts across training</title>
+              <line x1="40" y1="180" x2="340" y2="180" class="ax"/><line x1="40" y1="20" x2="40" y2="180" class="ax"/>
+              <text x="190" y="208" text-anchor="middle" class="ax-l">training progress →</text>
+              <text x="14" y="100" text-anchor="middle" class="ax-l" transform="rotate(-90 14 100)">value of next exposure</text>
+              <path class="dv-a" d="M40 50 C 110 40, 150 120, 340 165"/>
+              <path class="dv-b" d="M40 172 C 140 172, 170 150, 220 90 S 300 50, 340 48"/>
+              <line x1="190" y1="20" x2="190" y2="180" class="dv-now" id="dv-now"/>
+              <circle r="5" class="dv-dot-a" id="dv-dot-a" cx="190" cy="0"/>
+              <circle r="5" class="dv-dot-b" id="dv-dot-b" cx="190" cy="0"/>
+              <text x="48" y="36" class="dv-lab a">formed the skill early</text>
+              <text x="338" y="36" text-anchor="end" class="dv-lab b">useful once prerequisites form</text>
+            </svg>
+            <label class="dv-slider">Checkpoint \(\theta_t\)
+              <input type="range" min="0" max="100" value="50" id="dv-range" aria-label="Training progress">
+            </label>
+            <p class="dv-readout" id="dv-readout"></p>
+          </div>
+          <p class="viz-note">Schematic, not data: two kinds of text whose marginal value crosses during training.</p>
+        </div>
+      </div>
+
+      <div class="diverge" data-reveal>
+        <h3>Quality and contribution come apart.</h3>
+        <p class="diverge-lead">Influential text can teach a shortcut, while filtered text can supply useful structure. Published evidence across regimes:</p>
+        <div class="diverge-grid">
+          <article><p class="dg-setting">English C4 &amp; Pile web text &middot; 125M&ndash;1.7B</p><p>Reference-corpus and off-the-shelf embedding similarity fail to beat random selection or datamodels.</p><p class="dg-cite">Engstrom et al. 2024; Sam et al. 2025</p></article>
+          <article><p class="dg-setting">RedPajama-V2 &amp; multi-recipe pools &middot; 125M&ndash;7B</p><p>Static quality classifiers and proxy rankings diverge from reference loss and token utility.</p><p class="dg-cite">Saada et al. 2026; Lin et al. 2024; Wang et al. 2026a</p></article>
+          <article><p class="dg-setting">Token-limited Common Crawl &amp; C4 &middot; up to 7B&ndash;9B, multi-epoch</p><p>Unfiltered text overtakes filtered subsets once repetition exhausts the filtered pool.</p><p class="dg-cite">Muennighoff et al. 2023; Goyal et al. 2024; Mohri et al. 2026</p></article>
+        </div>
+        <p class="takeaway-line">Open question: which data properties explain these regime-dependent disagreements, and can attribution surface them <em>before</em> a run?</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="loop" class="paper-section loop-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">&sect;3 &middot; Capability provenance as a control loop</p>
+        <h2>Observe, attribute, test, update.</h2>
+        <p>Evidence supports a test proportionate to the decision's cost and uncertainty. Outcomes inform later data policies, or send an unsupported interpretation back along the dashed path. Click a step, or play the loop.</p>
+      </div>
+
+      <div class="loop-wrap" data-reveal data-loop>
+        <div class="loop-diagram">
+          <svg viewBox="0 0 760 300" role="img" aria-labelledby="loop-title" class="loop-svg">
+            <title id="loop-title">The attribution-to-steering control loop</title>
+            <defs>
+              <marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="l-head"/></marker>
+            </defs>
+            <!-- edges -->
+            <path class="l-edge" d="M172 70 H222" marker-end="url(#la)"/>
+            <path class="l-edge" d="M368 70 H418" marker-end="url(#la)"/>
+            <path class="l-edge dashed" d="M564 70 H608" marker-end="url(#la)"/>
+            <path class="l-edge dashed" d="M680 46 V22 H491 V44" marker-end="url(#la)"/>
+            <text x="585" y="16" class="l-elab">refine the explanation</text>
+            <path class="l-edge" d="M491 96 V198" marker-end="url(#la)"/>
+            <text x="500" y="152" class="l-elab">choose a bounded test</text>
+            <path class="l-edge" d="M418 224 H368" marker-end="url(#la)"/>
+            <path class="l-edge" d="M222 224 H172" marker-end="url(#la)"/>
+            <path class="l-edge" d="M99 198 V96" marker-end="url(#la)"/>
+            <text x="108" y="152" class="l-elab">next run</text>
+            <!-- nodes -->
+            <g class="l-node" data-step="0" tabindex="0" role="button" aria-label="Observe learning"><rect x="26" y="44" width="146" height="52" rx="8"/><text x="99" y="66">Observe</text><text x="99" y="84">learning</text></g>
+            <g class="l-node" data-step="1" tabindex="0" role="button" aria-label="Attribute and interpret sources"><rect x="222" y="44" width="146" height="52" rx="8"/><text x="295" y="66">Attribute and</text><text x="295" y="84">interpret sources</text></g>
+            <g class="l-node gate" data-step="2" tabindex="0" role="button" aria-label="Assess evidence for this decision"><rect x="418" y="44" width="146" height="52" rx="8"/><text x="491" y="66">Assess evidence</text><text x="491" y="84">for this decision</text></g>
+            <g class="l-node revise" data-step="3" tabindex="0" role="button" aria-label="Revise the hypothesis or narrow the claim"><rect x="608" y="46" width="134" height="48" rx="8"/><text x="675" y="66">Revise hypothesis</text><text x="675" y="82">or narrow claim</text></g>
+            <g class="l-node" data-step="4" tabindex="0" role="button" aria-label="Test a data policy change"><rect x="418" y="198" width="146" height="52" rx="8"/><text x="491" y="220">Test a data</text><text x="491" y="238">policy change</text></g>
+            <g class="l-node" data-step="5" tabindex="0" role="button" aria-label="Measure target and side effects"><rect x="222" y="198" width="146" height="52" rx="8"/><text x="295" y="220">Measure target</text><text x="295" y="238">and side effects</text></g>
+            <g class="l-node" data-step="6" tabindex="0" role="button" aria-label="Update policy and criteria"><rect x="26" y="198" width="146" height="52" rx="8"/><text x="99" y="220">Update policy</text><text x="99" y="238">and criteria</text></g>
+            <circle r="7" class="l-token" id="l-token" cx="99" cy="70"/>
+          </svg>
+          <button class="loop-play" type="button" data-loop-play><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play the loop</span></button>
+        </div>
+        <aside class="loop-detail" aria-live="polite">
+          <p class="loop-step-kicker" id="loop-kicker">Step 1 of 7</p>
+          <h3 id="loop-title-h">Observe learning</h3>
+          <p id="loop-body">Track capability and safety metrics across checkpoints, and match the unit of attribution to the unit of intervention you could actually make.</p>
+        </aside>
+      </div>
+
+      <div class="example-block" data-reveal>
+        <div class="example-copy">
+          <p class="mini-kicker">Published example &middot; Coalson et al. (2025), IF-GUIDE</p>
+          <h3>Tracing toxicity in Pythia-160M</h3>
+          <p>EK-FAC influence on RealToxicityPrompts, 1B OpenWebText tokens. Standard document-level attribution fails on intervention; following the dashed path separates three conflated drivers in the document scores: <em>shared function words</em>, <em>isolated outlier tokens in benign text</em>, and <em>local toxic context</em>.</p>
+          <div class="stat-row">
+            <div class="stat bad"><strong>&le;10%</strong><span>toxicity cut from dropping the top 10% of documents</span></div>
+            <div class="stat bad"><strong>33%</strong><span>toxicity cut from dropping 50%, but perplexity +21% and LAMBADA &minus;13%</span></div>
+            <div class="stat good"><strong>4&ndash;10&times;</strong><span>held-out toxicity cut with token-level penalties, within fluency bounds up to 1B</span></div>
+          </div>
+          <p class="example-foot">Subtracting non-toxic query gradients and penalizing dense 99th-percentile token clusters (2% of tokens) during pretraining does the work, and token selections from the 160M proxy transfer across model scales on the same corpus.</p>
+        </div>
+        <figure class="paper-figure framed">
+          <a href="./static/images/figures/worked-example-toxicity.png" target="_blank" rel="noopener"><img src="./static/images/figures/worked-example-toxicity.png" width="2400" height="1440" loading="lazy" decoding="async" alt="Worked example: toxicity provenance. Doc-level ranking fails; competing drivers are separated; the property of dense toxic-token clusters is compiled into a selector that scores new data with no gradients."></a>
+          <figcaption>Worked example: a label is a hypothesis &rarr; predict unseen data &rarr; compile into a selector.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="ladder" class="paper-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">&sect;4 &middot; A ladder of information for data decisions</p>
+        <h2>Different claims need different evidence.</h2>
+        <p>Five evidentiary questions, each with what it <em>cannot</em> establish. They answer distinct questions rather than forming a mandatory sequence: a selective intervention can precede mechanistic understanding.</p>
+      </div>
+
+      <div class="ladder" data-reveal data-ladder>
+        <div class="ladder-controls">
+          <button type="button" class="chip" data-ladder-mode="table" aria-pressed="true">Table 1</button>
+          <button type="button" class="chip" data-ladder-mode="coalson" aria-pressed="false">Walk Coalson et al. through it</button>
+        </div>
+        <ol class="rungs">
+          <li class="rung" data-rung="1">
+            <button class="rung-head" type="button" aria-expanded="true"><span class="rung-n">1</span><span class="rung-q">Which data contributed?</span><span class="rung-tag">historical contribution</span></button>
+            <div class="rung-body">
+              <div><p class="rb-l">Relevant evidence</p><p>Attribution estimates under a stated target and counterfactual.</p></div>
+              <div class="not"><p class="rb-l">Does not establish</p><p>That influential data will be useful in a later training decision.</p></div>
+              <p class="coalson-note">Failed document deletion exposed a <strong>granularity mismatch</strong>: the right unit was tokens, not documents.</p>
+            </div>
+          </li>
+          <li class="rung" data-rung="2">
+            <button class="rung-head" type="button" aria-expanded="false"><span class="rung-n">2</span><span class="rung-q">What might explain the contribution?</span><span class="rung-tag">explanatory property</span></button>
+            <div class="rung-body">
+              <div><p class="rb-l">Relevant evidence</p><p>Inspection of content, lexical and structural patterns, and competing explanations.</p></div>
+              <div class="not"><p class="rb-l">Does not establish</p><p>That an understandable pattern faithfully explains the model's dependence on the data.</p></div>
+              <p class="coalson-note">Differential token-density scoring <strong>isolated a candidate property</strong>: dense toxic-token clusters.</p>
+            </div>
+          </li>
+          <li class="rung" data-rung="3">
+            <button class="rung-head" type="button" aria-expanded="false"><span class="rung-n">3</span><span class="rung-q">Does the relationship predict unseen outcomes?</span><span class="rung-tag">out-of-sample prediction</span></button>
+            <div class="rung-body">
+              <div><p class="rb-l">Relevant evidence</p><p>Predictions evaluated on evidence distinct from that used to construct them.</p></div>
+              <div class="not"><p class="rb-l">Does not establish</p><p>That a forecast of attribution scores predicts the effect of changing training data.</p></div>
+              <p class="coalson-note open">Left open: cross-scale tests reuse fixed token indices within the same OpenWebText slice, so transfer to a <strong>held-out corpus</strong> is untested.</p>
+            </div>
+          </li>
+          <li class="rung" data-rung="4">
+            <button class="rung-head" type="button" aria-expanded="false"><span class="rung-n">4</span><span class="rung-q">Does the candidate data change help?</span><span class="rung-tag">controlled intervention</span></button>
+            <div class="rung-body">
+              <div><p class="rb-l">Relevant evidence</p><p>A comparison isolating the intervention across target and off-target effects.</p></div>
+              <div class="not"><p class="rb-l">Does not establish</p><p>That the motivating explanation was right, or that the policy transfers.</p></div>
+              <p class="coalson-note">Pretraining suppression gave <strong>scoped evidence</strong>, though not yet against cheap token classifiers once EK-FAC discovery compute is charged.</p>
+            </div>
+          </li>
+          <li class="rung" data-rung="5">
+            <button class="rung-head" type="button" aria-expanded="false"><span class="rung-n">5</span><span class="rung-q">How does the data shape computation?</span><span class="rung-tag">learned mechanism</span></button>
+            <div class="rung-body">
+              <div><p class="rb-l">Relevant evidence</p><p>A separately validated account linking data, representations, and behavior.</p></div>
+              <div class="not"><p class="rb-l">Does not establish</p><p>That this account identifies the best future curation policy.</p></div>
+              <p class="coalson-note">Layer probing supplied <strong>scoped mechanistic evidence</strong>.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="ladder-foot">Across all five rows, <strong>use, identity, interpretation, robustness, and causal support</strong> qualify each claim (paper, Appendix A).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper-section limits-section">
+    <div class="paper-shell section-grid">
+      <div class="section-heading" data-reveal>
+        <p class="section-kicker">&sect;5 &middot; Precedents and limits</p>
+        <h2>What tracing studies show, and where measurement breaks.</h2>
+      </div>
+      <div class="paper-copy" data-reveal data-reveal-delay="100">
+        <p>Fact tracing finds influential examples that support outputs through relation and entity priors without stating the queried fact. Tracing studies contrast memorization-like support for knowledge with generalization-like support for reasoning; <a href="https://hcai-lab-gt.github.io/capabilibara/" target="_blank" rel="noopener">capability-provenance work</a> separates support profiles across social and technical probes via targeted unlearning; and influence selects instruction data for targeted skills.</p>
+        <div class="limit-pair">
+          <div><p class="rb-l">Target side</p><p>A benchmark score samples one facet of a capability rather than defining it, and near-chance accuracy limits attribution.</p></div>
+          <div><p class="rb-l">Intervention side</p><p>Unlearning is an imperfect proxy: suppressed behavior can recover from independent facts while inducing neighbor knowledge holes.</p></div>
+        </div>
+        <p class="takeaway-line">Neither single-benchmark attribution nor an unlearning screen validates prospective upweighting.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="agenda" class="paper-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">&sect;6 &middot; A research agenda for pretraining decisions</p>
+        <h2>Benchmark reusable criteria at matched total cost.</h2>
+        <p>Open testbeds such as DataComp-LM, DATE-LM, and DataDecide can test whether attribution-derived criteria transfer to held-out corpora better than reweighting, resampling, online mixing, and distilled selection.</p>
+      </div>
+
+      <div class="agenda-grid" data-reveal>
+        <article class="agenda-card"><span class="pillar-num">A</span><h3>Charge discovery</h3><p>Total cost sums compute for indexing, scoring, ablations, and training, plus capped human inspection. Baselines get the same budget for extra tokens or mixture sweeps.</p></article>
+        <article class="agenda-card"><span class="pillar-num">B</span><h3>Instrument across stages</h3><p>Hold out task formats disjoint from attribution queries under pre-declared adjacent-capability, safety, and perplexity bounds. Unlearning only screens; retraining branches test.</p></article>
+        <article class="agenda-card"><span class="pillar-num">C</span><h3>Separate failure modes</h3><p>A failed run may be a false data-value hypothesis or an unfaithful influence approximation. Check estimator error against small-model retraining, and log every outcome.</p></article>
+      </div>
+
+      <div class="cost-lab" data-reveal data-cost>
+        <div class="cost-copy">
+          <p class="mini-kicker">Interactive &middot; Matched total cost</p>
+          <h3>Every arm spends the same \(C_{\text{total}}\).</h3>
+          <p class="formula-line">\(C_{\text{disc}} = C_{\text{index}} + C_{\text{query}} + C_{\text{screen}} + C_{\text{distill}}\)</p>
+          <p>Baselines pay only their selection cost \(C_{\text{sel}}\) and reinvest \(C_{\text{disc}} - C_{\text{sel}}\) as extra training tokens or mixture sweeps on the held-out pool. Drag the sliders to see what attribution has to overcome.</p>
+          <div class="cost-sliders">
+            <label>Indexing <output data-out="index"></output><input type="range" min="0" max="40" value="12" data-cost-in="index"></label>
+            <label>Query scoring <output data-out="query"></output><input type="range" min="0" max="40" value="6" data-cost-in="query"></label>
+            <label>Screening ablations <output data-out="screen"></output><input type="range" min="0" max="40" value="8" data-cost-in="screen"></label>
+            <label>Distilling the selector <output data-out="distill"></output><input type="range" min="0" max="40" value="4" data-cost-in="distill"></label>
+            <label>Baseline selection cost <output data-out="sel"></output><input type="range" min="0" max="20" value="3" data-cost-in="sel"></label>
+          </div>
+          <p class="viz-note">Units are % of the base training run's compute (illustrative).</p>
+        </div>
+        <div class="cost-viz">
+          <div class="cost-bars" aria-live="polite">
+            <div class="cb-col"><div class="cb-stack" id="cb-attr"></div><p class="cb-name">Attribution-derived criterion</p></div>
+            <div class="cb-col"><div class="cb-stack" id="cb-base"></div><p class="cb-name">Cheaper baseline</p></div>
+          </div>
+          <div class="cb-legend"><span class="k-train">base training</span><span class="k-disc">discovery</span><span class="k-sel">selection</span><span class="k-extra">baseline's extra tokens</span></div>
+          <p class="cost-readout" id="cost-readout"></p>
+        </div>
+      </div>
+
+      <div class="figure-pair" data-reveal>
+        <figure class="paper-figure framed">
+          <a href="./static/images/figures/end-of-training-ablation.png" target="_blank" rel="noopener"><img src="./static/images/figures/end-of-training-ablation.png" width="2400" height="1440" loading="lazy" decoding="async" alt="A cheap, reversible test: branch from a late checkpoint into control and treatment, compare a joint outcome vector across target, adjacent capabilities, safety, and perplexity; if it fails, diagnose false hypothesis versus estimator error."></a>
+          <figcaption>A cheap, reversible test: branch late, compare a joint outcome vector, and diagnose failures before discarding a property.</figcaption>
+        </figure>
+        <figure class="paper-figure framed dark">
+          <a href="./static/images/figures/multi-stage-test.png" target="_blank" rel="noopener"><img src="./static/images/figures/multi-stage-test.png" width="2400" height="1146" loading="lazy" decoding="async" alt="Test data changes at multiple training stages: fork control and intervention branches early, middle, and late, and evaluate target capability, adjacent capabilities, safety, and language modeling."></a>
+          <figcaption>Test data changes at multiple training stages, conditional on checkpoint, mixture, and remaining budget.</figcaption>
+        </figure>
+      </div>
+
+      <div class="protocol" data-reveal>
+        <div class="protocol-head">
+          <p class="mini-kicker">Appendix A &middot; Table 2</p>
+          <h3>An illustrative single-testbed protocol</h3>
+          <p>Pre-declaring all seven components separates a discovery corpus \(D_{\text{disc}}\), where attribution runs and a property is extracted, from a disjoint transfer corpus \(D_{\text{hold}}\), where the criterion competes without further attribution.</p>
+        </div>
+        <div class="protocol-list">
+          <details open><summary><span>1</span>Corpora and split</summary><p><b>Discovery pool</b> \(D_{\text{disc}}\): a 10B-token stratified slice of DCLM-Baseline or Dolma labeled with WebOrganizer 24&times;24 topic-by-format bins. <b>Held-out transfer pool</b> \(D_{\text{hold}}\): a disjoint 20B-token DCLM-Pool slice untouched during discovery.</p></details>
+          <details><summary><span>2</span>Model scale and checkpoints</summary><p>Discovery run: a 410M- or 1B-parameter decoder trained for 10B tokens on \(D_{\text{disc}}\), saving 10 evenly spaced checkpoints with projected gradients (\(d = 2048\)&ndash;\(4096\)) indexed via TRAK or EK-FAC. Transfer run: a 1B model trained from scratch on 10B selected tokens from \(D_{\text{hold}}\), plus a mid-training branch at 50% budget for stage-conditional tests.</p></details>
+          <details><summary><span>3</span>Criterion extraction</summary><p>Contrast top- and bottom-attributed regions or token clusters across competing hypotheses (discourse structure, lexical overlap, source metadata), screen candidate edits with bounded end-of-training ablations or unlearning, and compile the surviving property into a standalone classifier or token filter that runs on \(D_{\text{hold}}\) without gradients.</p></details>
+          <details><summary><span>4</span>Baseline selectors</summary><p>(a) Small-model perplexity pruning and perplexity correlations; (b) reference-corpus classifiers and quality raters; (c) embedding-centroid similarity to discovery queries; (d) domain reweighting or online mixing.</p></details>
+          <details><summary><span>5</span>Matched total cost</summary><p>\(C_{\text{disc}}\) is all accelerator FLOPs spent on \(D_{\text{disc}}\) beyond the base run, with an explicit cap on human inspection (e.g., &le;8 analyst-hours, or 0 when extraction is automated). Baselines invest \(C_{\text{disc}} - C_{\text{sel}}\) in extra tokens or mixture sweeps, so every arm spends \(C_{\text{total}} = C_{\text{disc}} + C_{\text{train}}\).</p></details>
+          <details><summary><span>6</span>Probe suite and guardrails</summary><p>Evaluated under OLMES with above-chance admission floors. Discovery queries: e.g., SocialIQA, GSM8K, or RealToxicityPrompts. Disjoint held-out target probes test the same construct (social pragmatics, MATH-elementary, ToxiGen). Off-target guardrails: MMLU, ARC-Challenge, HellaSwag, and Paloma perplexity.</p></details>
+          <details><summary><span>7</span>Seeds and decision rule</summary><p>\(S \ge 3\) pretraining seeds per arm with paired bootstrap CIs. The criterion succeeds if it beats the best compute-matched baseline on the held-out target suite (\(p &lt; 0.05\)) while every guardrail stays within a pre-declared non-inferiority bound (e.g., &le;0.5 pp off-target accuracy drop, &le;1% relative perplexity increase).</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="falsify" class="paper-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">&sect;7 &middot; Alternative views, falsification, and scope</p>
+        <h2>How this position could be wrong.</h2>
+      </div>
+      <div class="falsify-card" data-reveal>
+        <p class="falsify-label">The position fails if</p>
+        <p class="falsify-claim">criteria derived from attribution do not beat perplexity-based or classifier selectors on held-out corpora at equal total compute, discovery included.</p>
+        <p class="falsify-sub">Concretely (Table 2): failing to beat the compute-matched baseline across two target constructs refutes the position at that scale.</p>
+      </div>
+      <div class="scope-grid" data-reveal>
+        <article><h3>Cheaper selectors may suffice</h3><p>Direct curation ablations, perplexity pruning, perplexity correlations, or synthetic data probes may resolve the decision. Current estimators carry query sensitivity and non-convex approximation error, so raw scores need separating controls.</p></article>
+        <article><h3>Where attribution earns its cost</h3><p>When opposing effects cancel in coarse buckets, or when competing explanations prescribe different rules, complementing structural-alignment accounts of the training corpus.</p></article>
+        <article><h3>Dual use</h3><p>Source maps that aid bias and safety audits can guide targeted poisoning or concentrate harmful skills. Interventions are paired with safety bounds, and empirical contribution never confers permission to train on contested data.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper-section conclusion-section">
+    <div class="paper-shell">
+      <blockquote class="conclusion-quote" data-reveal>
+        <p>The most influential examples in a model's past need not be the ones to show it next; learning <em>why</em> is what attribution adds when its criteria win at matched cost.</p>
+        <footer>&sect;8 Conclusion</footer>
+      </blockquote>
+      <div class="cta-row" data-reveal>
+        <a class="paper-link" href="mailto:glenn@gatech.edu"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>Work with us: glenn@gatech.edu</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="BibTeX" class="paper-section citation-section">
+    <div class="paper-shell">
+      <div class="section-heading centered" data-reveal>
+        <p class="section-kicker">Citation</p>
+        <h2>Cite the paper.</h2>
+      </div>
+      <div class="bibtex-wrap" data-reveal>
+        <div class="bibtex-actions">
+          <button class="bibtex-copy" data-copy-bibtex type="button" aria-pressed="false">Copy BibTeX</button>
+          <a class="bibtex-copy bibtex-download" href="./static/capabilibara-v2.bib" download>
+            <svg aria-hidden="true"><use href="#i-download"/></svg><span>.bib</span>
+          </a>
+        </div>
+        <pre class="bibtex"><code id="bibtex-code">@inproceedings{matlin2026attributionsteer,
+  title     = {Data Attribution Should Steer Pretraining},
+  author    = {Glenn Matlin and Chandreyi Chakraborty and Mohammed Rehan Parwani and
+               Saehee Eom and Anthony Wen-Ming Zang and Akhil Theerthala and
+               Arjun Chatterjee and Tejas Khandwekar and Brandon Michaels and
+               Alvin Deng and Mark Riedl},
+  booktitle = {3rd Workshop on Attributing Model Behavior at Scale (ATTRIB), NeurIPS 2026},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=2BKWkoSSUt}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer paper-footer">
+  <div class="paper-shell">
+    <div class="footer-mark">
+      <p><strong>Data Attribution Should Steer Pretraining</strong> &middot; Capabilibara v2</p>
+      <p>NeurIPS 2026 Workshop on Attributing Model Behavior at Scale (ATTRIB). Human-Centered AI Lab, Georgia Tech.</p>
+      <p>
+        <a href="https://openreview.net/pdf?id=2BKWkoSSUt" target="_blank" rel="noopener">Paper</a>
+        <span>/</span>
+        <a href="https://openreview.net/forum?id=2BKWkoSSUt" target="_blank" rel="noopener">OpenReview</a>
+        <span>/</span>
+        <a href="https://hcai-lab-gt.github.io/capabilibara/" target="_blank" rel="noopener">Capabilibara v1</a>
+      </p>
+    </div>
+    <img class="footer-mascot" src="./static/images/capabilibara.svg" width="72" height="72" alt="Capabilibara, the project mascot" loading="lazy" decoding="async">
+  </div>
+</footer>
+
+<script>
+  window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "global" } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script type="module" src="./static/js/main.js?v=20261204"></script>
+<script type="module" src="./static/js/v2.js?v=20261204"></script>
+</body>
+</html>
