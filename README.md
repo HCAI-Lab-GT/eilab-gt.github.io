@@ -23,3 +23,9 @@ Entertainment Intelligence and Human-Centered AI Labs
 4. Git commit. GitHub Pages publishes to https://eilab.gatech.edu/capabilibara/.
 
 
+
+**To update the Capabilibara v2 project page:**
+
+1. Edit `_includes/capabilibara-v2.html`. Keep asset paths absolute (`/capabilibara-v2/static/...`).
+2. Static assets live in `capabilibara-v2/static/`.
+3. Both https://eilab.gatech.edu/data-attribution-should-steer-pretraining-capabilibara/ (canonical) and https://eilab.gatech.edu/capabilibara-v2/ serve the include, so either URL works without redirecting.
